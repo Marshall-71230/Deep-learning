@@ -1,6 +1,8 @@
 # Computer vision projects
 
-Two projects with different evaluation goals. The first turns detector outputs into a single fire location for a robotics competition. The second measures how a classifier trades false alarms against missed cases.
+[Portfolio](https://github.com/Marshall-2049) · [Fire detection](#fire-detection-for-a-quadruped-robot) · [Chest X-ray classification](#pneumonia-classification-on-chest-x-rays)
+
+**计算机视觉项目** · 消防机器人如何从多个检测框中选择目标？在胸片分类中，减少误报的代价是多少？
 
 ## Fire detection for a quadruped robot
 
@@ -17,6 +19,17 @@ The competition pipeline takes a list of image paths and returns the largest det
 | Verification | Unpacked the submission in AI Studio and tested the inference entry point independently. |
 
 **Why area matters.** The highest-confidence box can cover a small flame while a larger fire has a lower score. Filtering by confidence first and ranking by area second matches the task. The integration test checks the submission format. It does not measure detection accuracy or on-robot latency.
+
+### Which detection gets reported?
+
+A synthetic example for one image. The confidence threshold is inclusive. If two eligible boxes have the same area, the higher confidence wins.
+
+| Candidate | Confidence | Area (px²) | Decision |
+| --- | ---: | ---: | --- |
+| Fire A | 0.96 | 400 | Eligible, smaller |
+| **Fire B** | **0.72** | **1,200** | **Selected** |
+| Fire C | 0.24 | 3,000 | Below threshold |
+| Board | 0.99 | 4,000 | Wrong class |
 
 ## Pneumonia classification on chest X-rays
 
@@ -36,6 +49,19 @@ The test set contained 390 pneumonia images and 234 normal images.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Logistic regression | 0.9040 | 97.44% | 67.09% | 77 | 10 |
 | CNN | 0.9516 | 95.90% | 76.50% | 55 | 16 |
+
+### Where the errors changed
+
+```text
+Test errors                         Each █ represents two images
+False positives
+  Logistic regression   77  ██████████████████████████████████████▌
+  CNN                   55  ███████████████████████████▌
+
+False negatives
+  Logistic regression   10  █████
+  CNN                   16  ████████
+```
 
 The CNN flagged **22 fewer normal images** but missed **6 more pneumonia images**. ROC AUC summarizes ranking across thresholds, so it cannot settle which model to use at a fixed operating point. The CNN’s specificity also dropped from 97.78% on validation to 76.50% on test, a gap worth investigating before drawing broader conclusions.
 
